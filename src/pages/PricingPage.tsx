@@ -47,7 +47,7 @@ export default function PricingPage() {
                   type="button"
                   className="price-cta"
                   disabled={current}
-                  onClick={() => setPlan(plan.id as PlanId)}
+                  onClick={() => void setPlan(plan.id as PlanId)}
                 >
                   {current ? 'Current plan' : plan.id === 'enterprise' ? 'Choose Enterprise' : `Choose ${plan.name}`}
                 </button>

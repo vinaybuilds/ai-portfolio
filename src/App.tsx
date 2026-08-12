@@ -5,12 +5,14 @@ import ChatPage from './pages/ChatPage';
 import PricingPage from './pages/PricingPage';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <div className="boot-screen">Loading OutNow…</div>;
   return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
 function PublicOnly({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <div className="boot-screen">Loading OutNow…</div>;
   return isAuthenticated ? <Navigate to="/app" replace /> : <>{children}</>;
 }
 

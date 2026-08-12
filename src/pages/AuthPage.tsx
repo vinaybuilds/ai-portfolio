@@ -15,21 +15,25 @@ export default function AuthPage({ mode }: Props) {
   const [error, setError] = useState('');
   const isRegister = mode === 'register';
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     if (!email.trim() || !password.trim()) {
       setError('Email and password are required.');
       return;
     }
-    if (isRegister) {
-      if (!name.trim()) {
-        setError('Please enter your name.');
-        return;
+    try {
+      if (isRegister) {
+        if (!name.trim()) {
+          setError('Please enter your name.');
+          return;
+        }
+        await register(name.trim(), email.trim(), password);
+      } else {
+        await login(email.trim(), password);
       }
-      register(name.trim(), email.trim(), password);
-    } else {
-      login(email.trim(), password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Auth failed');
     }
   };
 
@@ -52,11 +56,27 @@ export default function AuthPage({ mode }: Props) {
           </p>
 
           <div className="oauth-row">
-            <button type="button" className="oauth-btn" onClick={() => loginWithProvider('google')}>
+            <button
+              type="button"
+              className="oauth-btn"
+              onClick={() => {
+                void loginWithProvider('google').catch((err) =>
+                  setError(err instanceof Error ? err.message : 'OAuth failed'),
+                );
+              }}
+            >
               <GoogleIcon />
               Continue with Google
             </button>
-            <button type="button" className="oauth-btn" onClick={() => loginWithProvider('apple')}>
+            <button
+              type="button"
+              className="oauth-btn"
+              onClick={() => {
+                void loginWithProvider('apple').catch((err) =>
+                  setError(err instanceof Error ? err.message : 'OAuth failed'),
+                );
+              }}
+            >
               <AppleIcon />
               Continue with Apple
             </button>

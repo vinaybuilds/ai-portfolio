@@ -1,5 +1,4 @@
 export type PlanId = 'free' | 'pro' | 'enterprise';
-
 export type CampaignChannel = 'email' | 'linkedin' | 'both';
 
 export interface Plan {
@@ -17,13 +16,14 @@ export interface Plan {
   features: string[];
 }
 
-export interface User {
+export interface PublicUser {
   id: string;
   name: string;
   email: string;
   plan: PlanId;
   credits: number;
   closelyConnected: boolean;
+  provider?: string;
 }
 
 export interface ChatThread {
@@ -44,7 +44,8 @@ export type MessageKind =
   | 'leads'
   | 'outreach'
   | 'plan_gate'
-  | 'credits';
+  | 'credits'
+  | 'status';
 
 export interface ICPProfile {
   industry: string;
@@ -64,6 +65,7 @@ export interface Lead {
   linkedin: string;
   score: number;
   selected: boolean;
+  source?: string;
 }
 
 export interface WorkflowNode {
@@ -85,13 +87,3 @@ export interface ChatMessage {
   researchSteps?: string[];
   humanizedPreview?: { original: string; humanized: string };
 }
-
-export type AgentStep =
-  | 'welcome'
-  | 'awaiting_ready'
-  | 'icp'
-  | 'research'
-  | 'workflow'
-  | 'leads'
-  | 'outreach'
-  | 'complete';

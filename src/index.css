@@ -152,3 +152,11 @@ img {
 .typing-dot:nth-child(3) {
   animation-delay: 0.3s;
 }
+
+.boot-screen {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}

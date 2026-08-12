@@ -1,144 +1,136 @@
-import { createContext, useContext, useMemo, useState, useCallback, type ReactNode } from 'react';
-import type { PlanId, User } from '../types';
-import { getPlan } from '../data/plans';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from 'react';
+import type { PlanId, PublicUser } from '../types';
+import { api, getToken, setToken } from '../lib/api';
 
 interface AuthContextValue {
-  user: User | null;
+  user: PublicUser | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string, name?: string) => void;
-  loginWithProvider: (provider: 'google' | 'apple') => void;
-  register: (name: string, email: string, password: string) => void;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  loginWithProvider: (provider: 'google' | 'apple') => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
-  setPlan: (plan: PlanId) => void;
-  addCredits: (amount: number) => void;
-  spendCredits: (amount: number) => boolean;
-  connectClosely: () => void;
+  setPlan: (plan: PlanId) => Promise<void>;
+  addCredits: (packId: string) => Promise<void>;
+  connectClosely: (apiKey?: string) => Promise<void>;
+  refreshUser: () => Promise<void>;
+  setUser: (user: PublicUser | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const STORAGE_KEY = 'outnow_user';
-
-function loadUser(): User | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as User) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveUser(user: User | null) {
-  if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  else localStorage.removeItem(STORAGE_KEY);
-}
-
-function makeUser(partial: Partial<User> & Pick<User, 'name' | 'email'>): User {
-  const plan = partial.plan ?? 'free';
-  const planData = getPlan(plan);
-  return {
-    id: partial.id ?? `u-${Date.now()}`,
-    name: partial.name,
-    email: partial.email,
-    plan,
-    credits: partial.credits ?? planData.credits,
-    closelyConnected: partial.closelyConnected ?? false,
-  };
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => loadUser());
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const persist = useCallback((next: User | null) => {
-    setUser(next);
-    saveUser(next);
+  const refreshUser = useCallback(async () => {
+    if (!getToken()) {
+      setUser(null);
+      return;
+    }
+    const data = await api<{ user: PublicUser }>('/me');
+    setUser(data.user);
   }, []);
 
-  const login = useCallback(
-    (email: string, _password: string, name?: string) => {
-      persist(
-        makeUser({
-          name: name || email.split('@')[0],
-          email,
-          plan: 'free',
-        }),
-      );
-    },
-    [persist],
-  );
+  useEffect(() => {
+    (async () => {
+      try {
+        if (getToken()) await refreshUser();
+      } catch {
+        setToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [refreshUser]);
 
-  const loginWithProvider = useCallback(
-    (provider: 'google' | 'apple') => {
-      const label = provider === 'google' ? 'Google User' : 'Apple User';
-      persist(
-        makeUser({
-          name: label,
-          email: `${provider}@outnow.ai`,
-          plan: 'free',
-        }),
-      );
-    },
-    [persist],
-  );
+  const login = useCallback(async (email: string, password: string) => {
+    const data = await api<{ token: string; user: PublicUser }>('/auth/login', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ email, password }),
+    });
+    setToken(data.token);
+    setUser(data.user);
+  }, []);
 
-  const register = useCallback(
-    (name: string, email: string, _password: string) => {
-      persist(makeUser({ name, email, plan: 'free' }));
-    },
-    [persist],
-  );
+  const register = useCallback(async (name: string, email: string, password: string) => {
+    const data = await api<{ token: string; user: PublicUser }>('/auth/register', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ name, email, password }),
+    });
+    setToken(data.token);
+    setUser(data.user);
+  }, []);
 
-  const logout = useCallback(() => persist(null), [persist]);
+  const loginWithProvider = useCallback(async (provider: 'google' | 'apple') => {
+    const data = await api<{ token: string; user: PublicUser }>('/auth/oauth', {
+      method: 'POST',
+      auth: false,
+      body: JSON.stringify({ provider }),
+    });
+    setToken(data.token);
+    setUser(data.user);
+  }, []);
 
-  const setPlan = useCallback(
-    (plan: PlanId) => {
-      if (!user) return;
-      const planData = getPlan(plan);
-      persist({
-        ...user,
-        plan,
-        credits: Math.max(user.credits, planData.credits),
-      });
-    },
-    [persist, user],
-  );
+  const logout = useCallback(() => {
+    setToken(null);
+    setUser(null);
+  }, []);
 
-  const addCredits = useCallback(
-    (amount: number) => {
-      if (!user) return;
-      persist({ ...user, credits: user.credits + amount });
-    },
-    [persist, user],
-  );
+  const setPlan = useCallback(async (plan: PlanId) => {
+    const data = await api<{ user: PublicUser }>('/plan', {
+      method: 'POST',
+      body: JSON.stringify({ plan }),
+    });
+    setUser(data.user);
+  }, []);
 
-  const spendCredits = useCallback(
-    (amount: number) => {
-      if (!user || user.credits < amount) return false;
-      persist({ ...user, credits: user.credits - amount });
-      return true;
-    },
-    [persist, user],
-  );
+  const addCredits = useCallback(async (packId: string) => {
+    const data = await api<{ user: PublicUser }>('/credits/buy', {
+      method: 'POST',
+      body: JSON.stringify({ packId }),
+    });
+    setUser(data.user);
+  }, []);
 
-  const connectClosely = useCallback(() => {
-    if (!user) return;
-    persist({ ...user, closelyConnected: true });
-  }, [persist, user]);
+  const connectClosely = useCallback(async (apiKey?: string) => {
+    const data = await api<{ user: PublicUser }>('/closely/connect', {
+      method: 'POST',
+      body: JSON.stringify({ apiKey }),
+    });
+    setUser(data.user);
+  }, []);
 
   const value = useMemo(
     () => ({
       user,
       isAuthenticated: !!user,
+      loading,
       login,
       loginWithProvider,
       register,
       logout,
       setPlan,
       addCredits,
-      spendCredits,
       connectClosely,
+      refreshUser,
+      setUser,
     }),
-    [user, login, loginWithProvider, register, logout, setPlan, addCredits, spendCredits, connectClosely],
+    [
+      user,
+      loading,
+      login,
+      loginWithProvider,
+      register,
+      logout,
+      setPlan,
+      addCredits,
+      connectClosely,
+      refreshUser,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

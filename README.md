@@ -1,34 +1,39 @@
 # OutNow AI
 
-Outbound campaign agent with a ChatGPT-style interface.
+Outbound campaign agent — ChatGPT-style UI + real API backend.
 
-## Features
-
-- **Auth portal** — create account, login, Google & Apple continue
-- **Dark chat UI** — sidebar, threads, composer (ChatGPT-like layout)
-- **Campaign agent** — ICP intake → web research → n8n workflow nodes → AI model calls (ChatGPT 5.6 / Claude 4.7) → lead discovery → Closely sync → QuillBot humanization
-- **Plans** — Free / Pro / Enterprise with different channels & limits
-- **Credits** — buy packs, get-leads checkbox, upgrade path
-- **Helpline** — customer service contact for tech issues
-
-## Run
+## Quick start
 
 ```bash
+cp .env.example .env   # optional: add OPENAI_API_KEY / ANTHROPIC_API_KEY
 npm install
 npm run dev
 ```
 
-Build:
+- Web: http://localhost:5173  
+- API: http://localhost:8787  
 
-```bash
-npm run build
-npm run preview
-```
+Without LLM keys the agent still runs (local synthesizer + live DuckDuckGo/Wikipedia research). Add keys for full model replies.
 
-## Demo flow
+## What is real now
 
-1. Register or continue with Google/Apple
-2. Click **Yes — set up campaign**
-3. Fill ICP and run research
-4. Watch workflow nodes connect; select leads
-5. Connect Closely (Pro+) and buy credits from the sidebar
+| Feature | Behavior |
+|---|---|
+| Auth | SQLite users + JWT (email/password; Google/Apple create provider sessions) |
+| Chat / campaigns | Persisted threads & messages |
+| Research | Live web search + LLM/local synthesis (5 credits) |
+| Leads | ICP matcher, or Apollo if `APOLLO_API_KEY` (10 credits) |
+| Humanize | LLM rewrite (Pro+) |
+| n8n | POSTs to `N8N_WEBHOOK_URL` when set |
+| Closely | Live sync when API key set; otherwise simulated connect |
+| Credits / plans | Server-enforced ledger (Stripe hook ready) |
+
+## Env vars
+
+See `.env.example`.
+
+## Demo
+
+1. Register → **Yes — set up campaign**
+2. Submit ICP → watch research + workflow
+3. Upgrade to Pro → Connect Closely → type **launch**

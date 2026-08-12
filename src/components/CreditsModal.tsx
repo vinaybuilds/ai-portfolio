@@ -33,7 +33,7 @@ export default function CreditsModal({ onClose }: Props) {
               type="button"
               className="pack-card"
               onClick={() => {
-                addCredits(pack.credits);
+                void addCredits(pack.id);
               }}
             >
               <div className="pack-label">{pack.label}</div>
@@ -49,7 +49,7 @@ export default function CreditsModal({ onClose }: Props) {
               key={p.id}
               type="button"
               className={`plan-mini-item ${user?.plan === p.id ? 'current' : ''}`}
-              onClick={() => setPlan(p.id as PlanId)}
+              onClick={() => void setPlan(p.id as PlanId)}
               disabled={user?.plan === p.id}
             >
               <div>
