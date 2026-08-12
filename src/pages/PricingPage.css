@@ -1,0 +1,144 @@
+.pricing-shell {
+  min-height: 100%;
+  height: 100%;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 55%),
+    var(--bg);
+}
+
+.pricing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.pricing-brand {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.pricing-main {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.pricing-main h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+
+.pricing-lead {
+  margin: 12px auto 36px;
+  max-width: 560px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.price-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.price-card.featured {
+  border-color: #7a7a7a;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.price-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+
+.price-amount {
+  font-size: 36px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.price-note {
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.price-card ul {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.price-card li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.price-card li svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+.price-cta {
+  height: 42px;
+  border-radius: 10px;
+  background: var(--white);
+  color: #0d0d0d;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.price-cta:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 860px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
