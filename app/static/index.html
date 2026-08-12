@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Portfolio</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: Inter, system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+      }
+      main {
+        width: min(720px, 100%);
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.45);
+      }
+      h1 {
+        margin-top: 0;
+      }
+      #projects {
+        display: grid;
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+      .project {
+        padding: 1rem;
+        border-radius: 12px;
+        background: #1e293b;
+      }
+      form {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+      input,
+      button {
+        font: inherit;
+      }
+      input {
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: inherit;
+      }
+      button {
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-radius: 10px;
+        background: #38bdf8;
+        color: #0f172a;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #reply {
+        min-height: 4rem;
+        padding: 1rem;
+        border-radius: 12px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="name">Loading portfolio...</h1>
+      <p id="summary"></p>
+      <section id="projects"></section>
+      <form id="chat-form">
+        <label for="message">Ask the portfolio assistant</label>
+        <input
+          id="message"
+          name="message"
+          placeholder="Tell me about your projects"
+          required
+        />
+        <button type="submit">Send</button>
+      </form>
+      <p id="reply" aria-live="polite"></p>
+    </main>
+    <script>
+      async function loadProfile() {
+        const response = await fetch("/api/profile");
+        const profile = await response.json();
+        document.getElementById("name").textContent = profile.name;
+        document.getElementById("summary").textContent = `${profile.title} — ${profile.summary}`;
+        document.getElementById("projects").innerHTML = profile.projects
+          .map(
+            (project) => `
+              <article class="project">
+                <h2>${project.name}</h2>
+                <p>${project.description}</p>
+                <p>${project.technologies.join(", ")}</p>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      document.getElementById("chat-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = document.getElementById("message").value.trim();
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+        });
+        const data = await response.json();
+        document.getElementById("reply").textContent = data.reply;
+      });
+
+      loadProfile();
+    </script>
+  </body>
+</html>
