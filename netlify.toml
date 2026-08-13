@@ -1,0 +1,31 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  directory = "netlify/functions"
+
+[functions.og-image]
+  included_files = ["netlify/fonts/*.ttf"]
+
+[dev]
+  targetPort = 5173
+  port = 8888
+
+[[redirects]]
+  from = "/r/:id"
+  to = "/.netlify/functions/share-page?id=:id"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
