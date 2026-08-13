@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-main: #212121;
+  --bg-sidebar: #181818;
+  --bg-elevated: #303030;
+  --bg-hover: #2f2f2f;
+  --border: #303030;
+  --text-primary: #ececec;
+  --text-secondary: #b4b4b4;
+  --text-muted: #8f8f8f;
+  --accent: #d97757;
+  --btn-bg: #ffffff;
+  --btn-text: #0d0d0d;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, sans-serif;
+  font-weight: 400;
+}
+
+* {
+  box-shadow: none !important;
+}
+
+textarea,
+input,
+button {
+  font-family: inherit;
+  font-weight: 400;
+}
+
+::selection {
+  background: #d97757;
+  color: #0d0d0d;
+}
+
+textarea:focus,
+input:focus {
+  outline: none;
+}
